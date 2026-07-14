@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relationships — CMDB Schema</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<button class="menu-toggle" aria-label="Toggle navigation">≡</button>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">CI</div>
+      <h1>CMDB Schema</h1>
+      <p>PAM ownership model</p>
+    </div>
+    <nav class="primary-nav">
+      <a href="index.html"><span class="num">00</span> Executive summary</a>
+      <a href="overview.html"><span class="num">01</span> Overview</a>
+      <a href="data-model.html"><span class="num">02</span> Data model</a>
+      <a href="relationships.html" class="active"><span class="num">03</span> Relationships</a>
+      <a href="governance.html"><span class="num">04</span> Governance rules</a>
+    </nav>
+    <div class="sidebar-foot">
+      Vendor-neutral design.<br>
+      ServiceNow as system of record.
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="fade-in">
+      <div class="eyebrow">Entity map</div>
+      <h1 class="page-title">Trace a foreign key by hovering it.</h1>
+      <p class="lede">
+        Seven tables, nine relationships. Hover any entity to see exactly which tables it touches —
+        this is the same join logic the ServiceNow catalog runs at request time to decide what a
+        requester is even allowed to see.
+      </p>
+
+      <div class="hero-diagram">
+        <svg class="er-diagram" width="100%" viewBox="0 0 960 460" role="img" aria-label="Interactive entity relationship diagram of the CMDB PAM schema">
+          <g font-family="JetBrains Mono, monospace" font-size="11">
+
+            <!-- Edges (drawn first, behind nodes) -->
+            <line data-edge="business_app,appl_instance" x1="200" y1="72" x2="260" y2="72" stroke="#3A63D8" stroke-width="1.2" style="opacity:0.55"/>
+            <line data-edge="appl_instance,sys_user_group" x1="440" y1="72" x2="480" y2="72" stroke="#3A63D8" stroke-width="1.2" style="opacity:0.55"/>
+            <line data-edge="sys_user_group,sys_user" x1="680" y1="72" x2="720" y2="72" stroke="#3A63D8" stroke-width="1.2" style="opacity:0.55"/>
+            <line data-edge="appl_instance,safe" x1="350" y1="104" x2="350" y2="260" stroke="#0E8F72" stroke-width="1.2" style="opacity:0.55"/>
+            <line data-edge="sys_user,safe" x1="830" y1="104" x2="440" y2="290" stroke="#0E8F72" stroke-width="1.2" style="opacity:0.55"/>
+            <line data-edge="safe,account" x1="440" y1="292" x2="500" y2="292" stroke="#3A63D8" stroke-width="1.2" style="opacity:0.55"/>
+            <path data-edge="safe,permission" d="M350,324 L350,392 L830,392 L830,324" fill="none" stroke="#9A6B08" stroke-width="1.2" style="opacity:0.55"/>
+            <line data-edge="sys_user_group,permission" x1="590" y1="104" x2="830" y2="260" stroke="#9A6B08" stroke-width="1.2" style="opacity:0.55"/>
+            <line data-edge="sys_user,permission" x1="830" y1="104" x2="830" y2="260" stroke="#9A6B08" stroke-width="1.2" style="opacity:0.55"/>
+
+            <!-- Cardinality labels -->
+            <text x="230" y="64" fill="#7B8499" text-anchor="middle">1:N</text>
+            <text x="460" y="64" fill="#7B8499" text-anchor="middle">1:N</text>
+            <text x="700" y="64" fill="#7B8499" text-anchor="middle">N:N</text>
+            <text x="362" y="185" fill="#7B8499">1:N</text>
+            <text x="600" y="180" fill="#7B8499">1:N owner</text>
+            <text x="470" y="284" fill="#7B8499" text-anchor="middle">1:N</text>
+            <text x="590" y="405" fill="#7B8499" text-anchor="middle">1:N grants</text>
+            <text x="690" y="175" fill="#7B8499">grantee</text>
+            <text x="838" y="185" fill="#7B8499">grantee</text>
+          </g>
+
+          <!-- Nodes -->
+          <g data-entity="business_app" style="cursor:pointer">
+            <rect x="20" y="40" width="180" height="64" rx="9" fill="#FFFFFF" stroke="#DEE2ED"/>
+            <text x="110" y="66" text-anchor="middle" fill="#182034" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">business_app</text>
+            <text x="110" y="86" text-anchor="middle" fill="#7B8499" font-family="JetBrains Mono, monospace" font-size="10">cmdb_ci_business_app</text>
+          </g>
+
+          <g data-entity="appl_instance" style="cursor:pointer">
+            <rect x="260" y="40" width="180" height="64" rx="9" fill="#FFFFFF" stroke="#DEE2ED"/>
+            <text x="350" y="66" text-anchor="middle" fill="#182034" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">appl_instance</text>
+            <text x="350" y="86" text-anchor="middle" fill="#7B8499" font-family="JetBrains Mono, monospace" font-size="10">cmdb_ci_appl_instance</text>
+          </g>
+
+          <g data-entity="sys_user_group" style="cursor:pointer">
+            <rect x="500" y="40" width="180" height="64" rx="9" fill="#FFFFFF" stroke="#DEE2ED"/>
+            <text x="590" y="66" text-anchor="middle" fill="#182034" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">sys_user_group</text>
+            <text x="590" y="86" text-anchor="middle" fill="#7B8499" font-family="JetBrains Mono, monospace" font-size="10">scoped to app + instance</text>
+          </g>
+
+          <g data-entity="sys_user" style="cursor:pointer">
+            <rect x="740" y="40" width="180" height="64" rx="9" fill="#FFFFFF" stroke="#DEE2ED"/>
+            <text x="830" y="66" text-anchor="middle" fill="#182034" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">sys_user</text>
+            <text x="830" y="86" text-anchor="middle" fill="#7B8499" font-family="JetBrains Mono, monospace" font-size="10">requester · owner</text>
+          </g>
+
+          <g data-entity="safe" style="cursor:pointer">
+            <rect x="260" y="260" width="180" height="64" rx="9" fill="#FFFFFF" stroke="#0E8F72"/>
+            <text x="350" y="286" text-anchor="middle" fill="#182034" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">u_pam_safe</text>
+            <text x="350" y="306" text-anchor="middle" fill="#0E8F72" font-family="JetBrains Mono, monospace" font-size="10">tagged to instance</text>
+          </g>
+
+          <g data-entity="account" style="cursor:pointer">
+            <rect x="500" y="260" width="180" height="64" rx="9" fill="#FFFFFF" stroke="#DEE2ED"/>
+            <text x="590" y="286" text-anchor="middle" fill="#182034" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">u_pam_account</text>
+            <text x="590" y="306" text-anchor="middle" fill="#7B8499" font-family="JetBrains Mono, monospace" font-size="10">win · unix · db · ldap</text>
+          </g>
+
+          <g data-entity="permission" style="cursor:pointer">
+            <rect x="740" y="260" width="180" height="64" rx="9" fill="#FFFFFF" stroke="#9A6B08"/>
+            <text x="830" y="286" text-anchor="middle" fill="#182034" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">safe_permission</text>
+            <text x="830" y="306" text-anchor="middle" fill="#9A6B08" font-family="JetBrains Mono, monospace" font-size="10">use/retrieve · reconcile</text>
+          </g>
+        </svg>
+      </div>
+
+      <h2 class="section-title">Full relationship matrix</h2>
+      <p class="section-desc">The same nine relationships, listed with the field that carries each foreign key.</p>
+
+      <table class="rel-table">
+        <thead>
+          <tr><th>From</th><th>To</th><th>Cardinality</th><th>Carried by field</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono-cell">business_app</td><td class="mono-cell">appl_instance</td><td>1 : N</td><td class="mono-cell">appl_instance.business_app</td></tr>
+          <tr><td class="mono-cell">appl_instance</td><td class="mono-cell">sys_user_group</td><td>1 : N</td><td class="mono-cell">sys_user_group.appl_instance</td></tr>
+          <tr><td class="mono-cell">sys_user_group</td><td class="mono-cell">sys_user</td><td>N : N</td><td class="mono-cell">sys_user_grmember</td></tr>
+          <tr><td class="mono-cell">appl_instance</td><td class="mono-cell">u_pam_safe</td><td>1 : N</td><td class="mono-cell">u_pam_safe.appl_instance</td></tr>
+          <tr><td class="mono-cell">sys_user</td><td class="mono-cell">u_pam_safe</td><td>1 : N</td><td class="mono-cell">u_pam_safe.service_owner</td></tr>
+          <tr><td class="mono-cell">u_pam_safe</td><td class="mono-cell">u_pam_account</td><td>1 : N</td><td class="mono-cell">u_pam_account.safe</td></tr>
+          <tr><td class="mono-cell">u_pam_safe</td><td class="mono-cell">u_pam_safe_permission</td><td>1 : N</td><td class="mono-cell">u_pam_safe_permission.safe</td></tr>
+          <tr><td class="mono-cell">sys_user_group</td><td class="mono-cell">u_pam_safe_permission</td><td>1 : N</td><td class="mono-cell">u_pam_safe_permission.grantee</td></tr>
+          <tr><td class="mono-cell">sys_user</td><td class="mono-cell">u_pam_safe_permission</td><td>1 : N</td><td class="mono-cell">u_pam_safe_permission.grantee</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>The grantee field is polymorphic</strong> — it can point to either a <code>sys_user_group</code> (the common case: general members get <code>use_retrieve</code>) or a single <code>sys_user</code> (the exception: the service owner gets <code>reconcile</code>). This is the single field that encodes the entire permission-split principle from the governance rules.
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Model — CMDB Schema</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<button class="menu-toggle" aria-label="Toggle navigation">≡</button>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">CI</div>
+      <h1>CMDB Schema</h1>
+      <p>PAM ownership model</p>
+    </div>
+    <nav class="primary-nav">
+      <a href="index.html"><span class="num">00</span> Executive summary</a>
+      <a href="overview.html"><span class="num">01</span> Overview</a>
+      <a href="data-model.html" class="active"><span class="num">02</span> Data model</a>
+      <a href="relationships.html"><span class="num">03</span> Relationships</a>
+      <a href="governance.html"><span class="num">04</span> Governance rules</a>
+    </nav>
+    <div class="sidebar-foot">
+      Vendor-neutral design.<br>
+      ServiceNow as system of record.
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="fade-in">
+      <div class="eyebrow">Table definitions</div>
+      <h1 class="page-title">Seven tables, one ownership chain.</h1>
+      <p class="lede">
+        Two tables are native ServiceNow CMDB objects. Four are custom extensions that carry the
+        PAM-specific attributes. One is the junction table that keeps usage rights and rotation
+        rights separately recorded.
+      </p>
+
+      <h2 class="section-title">Native CMDB tables</h2>
+      <p class="section-desc">Already exist in most ServiceNow instances — this model adds no new fields to either.</p>
+
+      <div class="schema-grid">
+        <div class="schema-card">
+          <div class="card-head">
+            <span class="table-name">cmdb_ci_business_app</span>
+            <span class="badge native">native</span>
+          </div>
+          <div class="field-row"><span class="key-icon pk">PK</span><span class="field-name">sys_id</span><span class="field-type">guid</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">name</span><span class="field-type">string</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">owned_by</span><span class="field-type">sys_user</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">criticality</span><span class="field-type">choice</span></div>
+        </div>
+
+        <div class="schema-card">
+          <div class="card-head">
+            <span class="table-name">cmdb_ci_appl_instance</span>
+            <span class="badge native">native</span>
+          </div>
+          <div class="field-row"><span class="key-icon pk">PK</span><span class="field-name">sys_id</span><span class="field-type">guid</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">business_app</span><span class="field-type">cmdb_ci_business_app</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">environment</span><span class="field-type">enum(prod/non-prod)</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">support_group</span><span class="field-type">sys_user_group</span></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Identity and group tables</h2>
+      <p class="section-desc">Also native, but the model depends on a specific convention: one group per application-instance pairing.</p>
+
+      <div class="schema-grid">
+        <div class="schema-card">
+          <div class="card-head">
+            <span class="table-name">sys_user_group</span>
+            <span class="badge native">native</span>
+          </div>
+          <div class="field-row"><span class="key-icon pk">PK</span><span class="field-name">sys_id</span><span class="field-type">guid</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">name</span><span class="field-type">string</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">business_app</span><span class="field-type">cmdb_ci_business_app</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">appl_instance</span><span class="field-type">cmdb_ci_appl_instance</span></div>
+        </div>
+
+        <div class="schema-card">
+          <div class="card-head">
+            <span class="table-name">sys_user</span>
+            <span class="badge native">native</span>
+          </div>
+          <div class="field-row"><span class="key-icon pk">PK</span><span class="field-name">sys_id</span><span class="field-type">guid</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">name</span><span class="field-type">string</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">job_code_type</span><span class="field-type">enum(rtb/ctb)</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">manager</span><span class="field-type">sys_user</span></div>
+        </div>
+
+        <div class="schema-card">
+          <div class="card-head">
+            <span class="table-name">sys_user_grmember</span>
+            <span class="badge native">native</span>
+          </div>
+          <div class="field-row"><span class="key-icon pk">PK</span><span class="field-name">sys_id</span><span class="field-type">guid</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">user</span><span class="field-type">sys_user</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">group</span><span class="field-type">sys_user_group</span></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Custom PAM extension tables</h2>
+      <p class="section-desc">Built to carry the affiliation tag and separate the permission grant from the vault's own internal safe object.</p>
+
+      <div class="schema-grid">
+        <div class="schema-card">
+          <div class="card-head">
+            <span class="table-name">u_pam_safe</span>
+            <span class="badge custom">custom</span>
+          </div>
+          <div class="field-row"><span class="key-icon pk">PK</span><span class="field-name">sys_id</span><span class="field-type">guid</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">safe_name</span><span class="field-type">string</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">appl_instance</span><span class="field-type">cmdb_ci_appl_instance</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">service_owner</span><span class="field-type">sys_user</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">pam_platform_ref</span><span class="field-type">string (vault safe id)</span></div>
+        </div>
+
+        <div class="schema-card">
+          <div class="card-head">
+            <span class="table-name">u_pam_account</span>
+            <span class="badge custom">custom</span>
+          </div>
+          <div class="field-row"><span class="key-icon pk">PK</span><span class="field-name">sys_id</span><span class="field-type">guid</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">account_name</span><span class="field-type">string</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">safe</span><span class="field-type">u_pam_safe</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">platform_type</span><span class="field-type">enum(win/unix/db/ldap)</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">reconciliation_account</span><span class="field-type">sys_user (service acct)</span></div>
+        </div>
+
+        <div class="schema-card">
+          <div class="card-head">
+            <span class="table-name">u_pam_safe_permission</span>
+            <span class="badge custom">custom</span>
+          </div>
+          <div class="field-row"><span class="key-icon pk">PK</span><span class="field-name">sys_id</span><span class="field-type">guid</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">safe</span><span class="field-type">u_pam_safe</span></div>
+          <div class="field-row"><span class="key-icon fk">FK</span><span class="field-name">grantee</span><span class="field-type">sys_user / sys_user_group</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name">permission_level</span><span class="field-type">enum(use_retrieve/reconcile)</span></div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Why <code>u_pam_safe_permission</code> is its own table</strong> rather than a field on the safe itself — the safe can have many grantees at different permission levels simultaneously. Modeling this as a junction table is what lets the catalog request workflow assign <code>use_retrieve</code> to a group and <code>reconcile</code> to a single service owner without a schema change every time a new grant type is needed.
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Governance Rules — CMDB Schema</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<button class="menu-toggle" aria-label="Toggle navigation">≡</button>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">CI</div>
+      <h1>CMDB Schema</h1>
+      <p>PAM ownership model</p>
+    </div>
+    <nav class="primary-nav">
+      <a href="index.html"><span class="num">00</span> Executive summary</a>
+      <a href="overview.html"><span class="num">01</span> Overview</a>
+      <a href="data-model.html"><span class="num">02</span> Data model</a>
+      <a href="relationships.html"><span class="num">03</span> Relationships</a>
+      <a href="governance.html" class="active"><span class="num">04</span> Governance rules</a>
+    </nav>
+    <div class="sidebar-foot">
+      Vendor-neutral design.<br>
+      ServiceNow as system of record.
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="fade-in">
+      <div class="eyebrow">Schema-to-workflow mapping</div>
+      <h1 class="page-title">Every gate check is a query, not a policy.</h1>
+      <p class="lede">
+        The safe and account provisioning workflows aren't enforced by training or process
+        discipline — each gate is a lookup against the schema. Here's exactly which tables and
+        fields each check reads.
+      </p>
+
+      <h2 class="section-title">Workflow 1 — Safe provisioning</h2>
+      <p class="section-desc">A requester submits a safe request scoped to their own affiliation.</p>
+
+      <table class="rel-table">
+        <thead>
+          <tr><th>Step</th><th>Check performed</th><th>Reads from</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Catalog visibility</td><td>Which business app + instance can this requester even select</td><td class="mono-cell">sys_user_grmember ⋈ sys_user_group</td></tr>
+          <tr><td>Duplicate check</td><td>Does a safe already exist for this instance</td><td class="mono-cell">u_pam_safe.appl_instance</td></tr>
+          <tr><td>Job-code gate</td><td>Is this a CTB job code requesting a production instance</td><td class="mono-cell">sys_user.job_code_type + appl_instance.environment</td></tr>
+          <tr><td>Approval routing</td><td>Who is the accountable owner to approve this</td><td class="mono-cell">cmdb_ci_business_app.owned_by</td></tr>
+          <tr><td>Safe creation</td><td>Tag the new safe to its instance and owner</td><td class="mono-cell">u_pam_safe.appl_instance, u_pam_safe.service_owner</td></tr>
+          <tr><td>Permission split</td><td>Grant use/retrieve to the group, reconcile to the owner</td><td class="mono-cell">u_pam_safe_permission.grantee, .permission_level</td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="section-title">Workflow 2 — Account provisioning</h2>
+      <p class="section-desc">A requester adds a privileged account, scoped to a safe they're actually entitled to.</p>
+
+      <table class="rel-table">
+        <thead>
+          <tr><th>Step</th><th>Check performed</th><th>Reads from</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Safe dropdown filter</td><td>Only show safes matching the requester's group + instance</td><td class="mono-cell">u_pam_safe.appl_instance ⋈ sys_user_grmember</td></tr>
+          <tr><td>Eligibility gate</td><td>Is there a matching safe, and does job code clear production</td><td class="mono-cell">sys_user.job_code_type + appl_instance.environment</td></tr>
+          <tr><td>Approval routing</td><td>Route to the safe's recorded owner, not a generic queue</td><td class="mono-cell">u_pam_safe.service_owner</td></tr>
+          <tr><td>Account onboarding</td><td>Attach the account to the validated safe</td><td class="mono-cell">u_pam_account.safe</td></tr>
+          <tr><td>Rotation scoping</td><td>Reconciliation stays with the platform account, not the requester</td><td class="mono-cell">u_pam_account.reconciliation_account</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout warn">
+        <strong>The gap this closes:</strong> without the eligibility gate reading <code>appl_instance ⋈ sys_user_grmember</code> at request time, a requester could onboard any AD account into any safe they can reach — regardless of whether they're the recorded owner. The schema makes "safe I belong to" and "account I own" two separately checked conditions instead of one assumed one.
+      </div>
+
+      <h2 class="section-title">Detective controls, mapped</h2>
+      <p class="section-desc">Preventive gates reduce the problem; these queries catch what slips through.</p>
+
+      <ul class="rule-list">
+        <li>
+          <span class="rule-idx">01</span>
+          <span><strong>Owner mismatch alert.</strong> Flag any <code>u_pam_safe_permission</code> row with <code>permission_level = reconcile</code> where the grantee doesn't equal <code>u_pam_safe.service_owner</code>.</span>
+        </li>
+        <li>
+          <span class="rule-idx">02</span>
+          <span><strong>Stale membership sweep.</strong> Quarterly recertification against <code>sys_user_grmember</code> — a group membership that's outlived a role change shouldn't silently retain safe visibility.</span>
+        </li>
+        <li>
+          <span class="rule-idx">03</span>
+          <span><strong>Orphaned safe check.</strong> Any <code>u_pam_safe</code> row with a null <code>appl_instance</code> or <code>service_owner</code> is a governance failure by definition — the schema shouldn't allow it, but it's worth alerting on regardless.</span>
+        </li>
+      </ul>
+    </div>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

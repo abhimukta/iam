@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executive Summary — CMDB Schema</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<button class="menu-toggle" aria-label="Toggle navigation">≡</button>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">CI</div>
+      <h1>CMDB Schema</h1>
+      <p>PAM ownership model</p>
+    </div>
+    <nav class="primary-nav">
+      <a href="index.html" class="active"><span class="num">00</span> Executive summary</a>
+      <a href="overview.html"><span class="num">01</span> Overview</a>
+      <a href="data-model.html"><span class="num">02</span> Data model</a>
+      <a href="relationships.html"><span class="num">03</span> Relationships</a>
+      <a href="governance.html"><span class="num">04</span> Governance rules</a>
+    </nav>
+    <div class="sidebar-foot">
+      Vendor-neutral design.<br>
+      ServiceNow as system of record.
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="fade-in">
+      <div class="eyebrow">Executive summary</div>
+      <h1 class="page-title">One click can hand someone a credential they never owned.</h1>
+      <p class="lede">
+        Most Privileged Access Management programs pass their technical audits — vaulting works,
+        rotation works, session recording works. The gap that doesn't show up on a vault health
+        check is whether the person who <em>can</em> rotate a credential is the person who's actually
+        <em>accountable</em> for it. That gap is a governance defect, not a tooling defect, and it
+        scales with the size of the estate.
+      </p>
+
+      <h2 class="section-title">The problem, plainly</h2>
+      <p class="section-desc">Where the control actually breaks down.</p>
+      <p style="color:var(--text-secondary); font-size:15px; max-width:640px; margin:0 0 20px;">
+        A PAM platform enforces whatever permission structure it's given — nothing more.
+        When any user who can onboard a Windows, Unix, database, or LDAP account into a safe they
+        control is <em>also</em> automatically granted the right to trigger a password change on it,
+        the platform can't distinguish "I administer this account" from "I found this account and
+        put it in my safe." Both look identical to the vault. The only place that distinction can
+        live is in a system of record that tracks who actually owns what — which is exactly the role
+        a CMDB already plays for every other IT asset, just not yet for privileged accounts.
+      </p>
+
+      <div class="callout warn">
+        <strong>In one sentence:</strong> safe membership is being treated as a proxy for ownership,
+        and the two are only correlated by accident, not by design.
+      </div>
+
+      <h2 class="section-title">Magnitude of the risk</h2>
+      <p class="section-desc">Why this isn't a theoretical edge case in any estate of meaningful size.</p>
+
+      <div class="schema-grid">
+        <div class="schema-card">
+          <div class="card-head"><span class="table-name">scale</span><span class="badge custom">grows fast</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name" style="font-family:var(--font-body); color:var(--text-secondary);">Exposure scales with applications × instances × platform types — a mid-size estate easily carries thousands of safes, most managed by rotating staff over years.</span><span></span></div>
+        </div>
+        <div class="schema-card">
+          <div class="card-head"><span class="table-name">detectability</span><span class="badge custom">low</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name" style="font-family:var(--font-body); color:var(--text-secondary);">A rotation performed by the wrong person looks identical in the vault's logs to a legitimate one — there's no technical signal, only a governance record that may not exist.</span><span></span></div>
+        </div>
+        <div class="schema-card">
+          <div class="card-head"><span class="table-name">blast radius</span><span class="badge custom">asymmetric</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name" style="font-family:var(--font-body); color:var(--text-secondary);">Privileged accounts by definition carry outsized reach — a single mis-owned production credential can affect an entire application, not one user's access.</span><span></span></div>
+        </div>
+        <div class="schema-card">
+          <div class="card-head"><span class="table-name">audit exposure</span><span class="badge custom">recurring</span></div>
+          <div class="field-row"><span class="key-icon none"></span><span class="field-name" style="font-family:var(--font-body); color:var(--text-secondary);">Regulated financial services firms face this exact question every audit cycle: "who is authorized to rotate this credential, and can you prove it?" Without a CMDB-backed answer, the honest response is "whoever happened to onboard it."</span><span></span></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Why this must be solved now</h2>
+      <ul class="rule-list">
+        <li>
+          <span class="rule-idx">01</span>
+          <span><strong>It's a design gap, not a monitoring gap.</strong> Detective controls (SIEM alerts, PTA rules) can flag misuse after it happens, but they don't stop the initial onboarding — and the whole point of least-privilege design is to make the wrong action unavailable, not merely loud.</span>
+        </li>
+        <li>
+          <span class="rule-idx">02</span>
+          <span><strong>The fix is process, not a platform migration.</strong> Nothing here requires replacing the vault or the ITSM tool — it requires the two to check the same source of truth before granting a right, which is a workflow and schema change, not a re-platforming effort.</span>
+        </li>
+        <li>
+          <span class="rule-idx">03</span>
+          <span><strong>Every quarter this stays open is another audit cycle without a clean answer.</strong> Ownership questions don't go away when deferred — they resurface at the next control review, usually with more accounts and less institutional memory of who onboarded what.</span>
+        </li>
+        <li>
+          <span class="rule-idx">04</span>
+          <span><strong>Insider risk doesn't require malice to matter.</strong> Most mis-owned rotations are more likely to be well-intentioned overreach than sabotage — but the control has to hold regardless of intent, because the impact on the target system is the same either way.</span>
+        </li>
+      </ul>
+
+      <div class="callout">
+        <strong>Bottom line:</strong> the cost of closing this gap is a CMDB-driven request workflow.
+        The cost of leaving it open is an unanswerable audit question that gets harder to answer as
+        the estate grows. See <a href="overview.html" style="color:var(--accent); text-decoration:underline;">the overview</a>
+        for how the model closes it, or jump straight to the <a href="data-model.html" style="color:var(--accent); text-decoration:underline;">data model</a>.
+      </div>
+
+      <div class="author-card">
+        <div class="author-avatar">AB</div>
+        <div class="author-body">
+          <p class="author-name">Abhimukta (Abhi) Banerjee</p>
+          <p class="author-title">Director / Global Head, IAM &amp; PKI Platform Operations — Nomura</p>
+          <p class="author-bio">
+            25+ years in enterprise IT across regulated financial services, with 12+ years at Nomura
+            spanning web technology and cryptography, AWS and hybrid cloud governance, and — most
+            recently — IAM and PAM platform operations. This model reflects that practitioner lens:
+            governance designed to be enforced by a schema, not a policy document.
+          </p>
+          <a class="author-link" href="https://www.linkedin.com/in/abhimukta/" target="_blank" rel="noopener">
+            Abhi Banerjee on LinkedIn <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

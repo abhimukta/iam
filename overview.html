@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview — CMDB Schema</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<button class="menu-toggle" aria-label="Toggle navigation">≡</button>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">CI</div>
+      <h1>CMDB Schema</h1>
+      <p>PAM ownership model</p>
+    </div>
+    <nav class="primary-nav">
+      <a href="index.html"><span class="num">00</span> Executive summary</a>
+      <a href="overview.html" class="active"><span class="num">01</span> Overview</a>
+      <a href="data-model.html"><span class="num">02</span> Data model</a>
+      <a href="relationships.html"><span class="num">03</span> Relationships</a>
+      <a href="governance.html"><span class="num">04</span> Governance rules</a>
+    </nav>
+    <div class="sidebar-foot">
+      Vendor-neutral design.<br>
+      ServiceNow as system of record.
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="fade-in">
+      <div class="eyebrow">Schema design brief</div>
+      <h1 class="page-title">Safe membership is not account ownership.</h1>
+      <p class="lede">
+        A CMDB data model that makes Business Application and Application Instance affiliation the
+        single source of truth for who can request, use, or rotate a privileged account — so a PAM
+        vault enforces a permission model it never has to invent on its own.
+      </p>
+
+      <div class="pill-row">
+        <span class="pill">cmdb_ci_business_app</span>
+        <span class="pill">cmdb_ci_appl_instance</span>
+        <span class="pill">u_pam_safe</span>
+        <span class="pill">u_pam_account</span>
+        <span class="pill">sys_user_group</span>
+      </div>
+
+      <div class="hero-diagram">
+        <svg width="100%" viewBox="0 0 820 220" role="img" aria-label="Simplified relationship: business application contains application instances, which map one to one with PAM safes, which contain privileged accounts">
+          <defs>
+            <marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="#3A63D8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          <g font-family="JetBrains Mono, monospace" font-size="12">
+            <rect x="10" y="80" width="170" height="56" rx="8" fill="#FFFFFF" stroke="#DEE2ED"/>
+            <text x="95" y="103" text-anchor="middle" fill="#182034" font-weight="600">business_app</text>
+            <text x="95" y="122" text-anchor="middle" fill="#7B8499" font-size="10.5">Fortis Trading Platform</text>
+
+            <line x1="180" y1="108" x2="228" y2="108" stroke="#3A63D8" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="204" y="98" text-anchor="middle" fill="#7B8499" font-size="10">1:N</text>
+
+            <rect x="230" y="80" width="170" height="56" rx="8" fill="#FFFFFF" stroke="#DEE2ED"/>
+            <text x="315" y="103" text-anchor="middle" fill="#182034" font-weight="600">appl_instance</text>
+            <text x="315" y="122" text-anchor="middle" fill="#7B8499" font-size="10.5">Production · Non-Prod</text>
+
+            <line x1="400" y1="108" x2="448" y2="108" stroke="#3A63D8" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="424" y="98" text-anchor="middle" fill="#7B8499" font-size="10">1:N</text>
+
+            <rect x="450" y="80" width="170" height="56" rx="8" fill="#FFFFFF" stroke="#0E8F72"/>
+            <text x="535" y="103" text-anchor="middle" fill="#182034" font-weight="600">pam_safe</text>
+            <text x="535" y="122" text-anchor="middle" fill="#0E8F72" font-size="10.5">tagged to instance</text>
+
+            <line x1="620" y1="108" x2="668" y2="108" stroke="#3A63D8" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="644" y="98" text-anchor="middle" fill="#7B8499" font-size="10">1:N</text>
+
+            <rect x="670" y="80" width="140" height="56" rx="8" fill="#FFFFFF" stroke="#DEE2ED"/>
+            <text x="740" y="103" text-anchor="middle" fill="#182034" font-weight="600">pam_account</text>
+            <text x="740" y="122" text-anchor="middle" fill="#7B8499" font-size="10.5">AD · DB · Unix</text>
+          </g>
+        </svg>
+      </div>
+
+      <h2 class="section-title">What this model enforces</h2>
+      <p class="section-desc">Three structural guarantees, derived directly from the schema rather than left to process discipline.</p>
+
+      <ul class="rule-list">
+        <li>
+          <span class="rule-idx">01</span>
+          <span><strong>No safe exists without an application affiliation.</strong> Every <code>u_pam_safe</code> row carries a mandatory foreign key to an <code>appl_instance</code> — there is no "unassigned" safe state.</span>
+        </li>
+        <li>
+          <span class="rule-idx">02</span>
+          <span><strong>No user sees a safe outside their group.</strong> Catalog visibility is a join between <code>sys_user_group</code> membership and the safe's instance tag, resolved server-side at request time.</span>
+        </li>
+        <li>
+          <span class="rule-idx">03</span>
+          <span><strong>Rotation rights are a separate grant from usage rights.</strong> The <code>u_pam_safe_permission</code> junction table stores permission level per grantee — <code>use_retrieve</code> vs <code>reconcile</code> — so the two are never bundled by default.</span>
+        </li>
+      </ul>
+
+      <h2 class="section-title">Explore the model</h2>
+      <div class="page-links">
+        <a class="page-link-card" href="data-model.html">
+          <div class="num">01</div>
+          <h4>Data model</h4>
+          <p>Table-by-table field definitions across native CMDB and custom PAM extension tables.</p>
+        </a>
+        <a class="page-link-card" href="relationships.html">
+          <div class="num">02</div>
+          <h4>Relationships</h4>
+          <p>Interactive entity map — hover any table to trace its foreign keys.</p>
+        </a>
+        <a class="page-link-card" href="governance.html">
+          <div class="num">03</div>
+          <h4>Governance rules</h4>
+          <p>How the schema maps back to the safe and account provisioning workflows.</p>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
